@@ -5,7 +5,8 @@ import pickle
 import matplotlib.pyplot as plt
 import seaborn as sns
 import plotly.express as px
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix, roc_curve, roc_auc_score
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
+import os
 
 # ------------------- PAGE CONFIG & STYLE -------------------
 st.set_page_config(page_title="Diabetes Prediction App", layout="wide")
@@ -30,12 +31,16 @@ st.markdown("""
 # ------------------- LOAD DATA & MODEL -------------------
 @st.cache_data
 def load_data():
-    return pd.read_csv("C:/ml-deploy-app/diabetes.csv")
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    file_path = os.path.join(dir_path, "diabetes.csv")
+    return pd.read_csv(file_path)
 
 @st.cache_resource
 def load_model():
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    file_path = os.path.join(dir_path, "model.pkl")
     try:
-        with open("model.pkl", "rb") as file:
+        with open(file_path, "rb") as file:
             return pickle.load(file)
     except FileNotFoundError:
         st.error("Model file not found. Please check 'model.pkl' path.")
@@ -145,6 +150,7 @@ elif menu == "Model Prediction":
         else:
             st.success(f"The model predicts No Diabetes with probability {1 - probability:.2f}" if probability else "The model predicts No Diabetes.")
 
+# ------------------- MODEL PERFORMANCE -------------------
 elif menu == "Model Performance":
     st.subheader("Model Performance Metrics")
 
@@ -207,5 +213,4 @@ elif menu == "Model Performance":
     - **False Negative (FN):** Missed Diabetes cases (Dangerous).  
     """)
 
-    
-
+st.markdown('</div>', unsafe_allow_html=True)
